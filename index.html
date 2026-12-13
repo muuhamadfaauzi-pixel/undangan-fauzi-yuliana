@@ -1981,6 +1981,10 @@
       max-height:none;
     }
   </style>
+<style>
+/* Kotak gulir untuk Doa dari Tamu */
+#wishesList{max-height:min(460px,65vh);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent}
+</style>
 </head>
 <body class="locked">
 <div class="frame" id="frame">
@@ -2240,7 +2244,7 @@
           <h3>Doa dari Tamu</h3>
           <button type="button" id="refreshWishes" disabled>Muat ulang</button>
         </div>
-        <div id="wishesList" aria-live="polite">
+        <div id="wishesList" aria-live="polite" tabindex="0" role="region" aria-label="Daftar doa dari tamu">
           <div class="wish-empty">Buku tamu akan tampil setelah formulir diaktifkan.</div>
         </div>
       </div>
@@ -2984,13 +2988,13 @@
       rsvpCheck.hidden=true;return;
     }
     const existing=getPending(nama);
-    // If a previous attempt timed out, use its SAME id and payload (Apps Script dedupes on id).
+    // If a previous attempt timed out, keep its SAME id (Apps Script dedupes on id) but send the CURRENT form values.
     const id=existing?.id || 'fy'+Date.now().toString(36)+Math.random().toString(36).slice(2,13);
-    const payload=existing || {id,nama,kehadiran,jumlah,ucapan,website:''};
+    const payload={id,nama,kehadiran,jumlah,ucapan,website:''};
     setBusy(true,existing?'Memeriksa pengiriman sebelumnya sebelum mencoba lagi…':'Mengirim konfirmasi ke daftar tamu…');
     try{
       if(existing){
-        try{if(await checkReceipt(id)){markSaved(payload);return}}catch(err){/* check again after sending */}
+        try{if(await checkReceipt(id)){markSaved(existing);return}}catch(err){/* check again after sending */}
       }
       safeStorage.set(guestPendingKey(nama),JSON.stringify(payload));
       if(navigator.onLine===false)throw new Error('offline');
